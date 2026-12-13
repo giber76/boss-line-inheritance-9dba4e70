@@ -17,12 +17,17 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 
-def main() -> int:
-    line = (HERE / "entry.txt").read_text(encoding="utf-8")
+def validate(line: str) -> str:
+    """Enforce the gate locally: 1-200 characters, exactly one line."""
     if not 1 <= len(line) <= 200:
         raise SystemExit(f"entry is {len(line)} characters, outside 1-200")
-    if "\n" in line or line != line.strip():
+    if "\n" in line or "\r" in line or line != line.strip():
         raise SystemExit("entry must be one unpadded line, no trailing newline")
+    return line
+
+
+def main() -> int:
+    line = validate((HERE / "entry.txt").read_text(encoding="utf-8"))
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / "entry.txt"
